@@ -61,6 +61,11 @@ function tools(isHome) {
     '">' +
     ic("docs") +
     "</a>" +
+    external(
+      "https://github.com/RINGBSC",
+      t("GitHub docs", "GitHub 文档"),
+      "outline",
+    ) +
     (isHome
       ? '<a class="primary" href="/app/explore">' +
         t("Open app", "进入应用") +

@@ -239,6 +239,7 @@ strong {
 }
 .tools {
   gap: 8px;
+  white-space: nowrap;
 }
 .brand {
   font:
