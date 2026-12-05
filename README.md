@@ -1,12 +1,14 @@
 # Ring 桌面发射台
 
+[English user guide](docs/user-guide.en.md) · [How Ring pays an X user](docs/settlement.en.md)
+
 Ring 在 BNB Smart Chain 主网（链 ID 56）运行。Ring 服务维护市场目录、发行记录、价格快照和成交索引。发行与兑换调用 Flap Portal，钱包负责签名。桌面界面支持中文和英文。
 
 | 读者 | 文档 |
 | --- | --- |
-| 创建代币、交易、查收 X Money 的用户 | [桌面使用教程](docs/user-guide.md) |
+| 创建代币、交易、查收 X Money 的用户 | [中文教程](docs/user-guide.md) · [English user guide](docs/user-guide.en.md) |
 | 接手前后端、行情和跨链模块的开发者 | [系统架构与数据](docs/architecture.md) |
-| 接入发行、钱包复核和自动付款的开发者 | [Flap 发行与 Peer 结算](docs/settlement.md) |
+| 追踪交易税如何进入 X Money、如何确认每笔美元付款 | [中文技术图解](docs/settlement.md) · [English technical guide](docs/settlement.en.md) |
 | 使用 Ring HTTP 接口的开发者 | [接口参考](docs/api.md) |
 | 自行运行或迁移服务的维护者 | [部署、验证与恢复](docs/operations.md) |
 
@@ -28,6 +30,8 @@ npm start
 
 ## X Money 交易税分成
 
+![交易税在 BSC 归集，兑换成 Base USDC 后由 Peer 托管。买家使用自己的 X Money 账户给收款人支付美元。](docs/diagrams/funds.zh.svg)
+
 创建税费代币时在费用页选择 X Money，输入收款人的 X 用户名，并指定其占可分配税款的比例。Ring 用固定 X ID、发起钱包、预计代币地址、报价资产和分成比例派生本币专用的收税钱包。Flap 的营销分配字段写入该地址，其他份额按发币人核对的规则分配。收款人须能在 X Money 接收美元。发币人应核实用户身份与收款资格。
 
 结算服务按链上已确认的发行交易启用。已入账的税款通过 NEAR Intents 1Click 换成 Base 原生 USDC，取实时最低到账，批次净额至少 10 USDC。转换和两条链的 Gas 从该币的分成资金支付。普通批次的报价成本上限为 3%，首笔或补充 Gas 的小额兑换为 15%。Ring 以 Peer 的市场价挂单，Peer 买家向该 X 用户名付款。付款时点取决于买家接单。代币详情的 X Money 标签分别列出归集余额、挂单和已核验美元。收款账号改名或查询服务中断时暂停新的付款。
@@ -36,7 +40,7 @@ BNB 池使用收到的 BNB 支付 Gas。1Click 资产目录覆盖的 BSC 代币�
 
 本地默认 `RING_PAYOUT_MODE=preview`，可草拟规则和查询收款地址，服务拒绝 X Money 主网发行、无自动签名进程。`RING_PAYOUT_MODE=live` 使用同一套 SQLite 和一个独占锁运行后台结算。`RING_PAYOUT_MODE=off` 关闭新收款入口。专用密钥文件默认位于数据目录 `payout-keys/settlement.seed`，也可通过 `RING_PAYOUT_SEED_FILE` 指定。以服务用户执行 `node scripts/init-payouts.mjs` 仅初始化一次，文件权限 0600。需单独备份原始密钥和 SQLite 数据目录，恢复时成对使用。公开源码包不会包含任何收款密钥或运行数据。可以配置专用 Base RPC（`RING_BASE_RPC`）、X 官方只读凭据（`RING_X_BEARER`）或 1Click API 凭据（`RING_ONECLICK_TOKEN`）。默认用 FxTwitter 查询公开 X ID。
 
-每笔跨链转账或 Peer 授权、挂单交易均先记录签名和哈希再广播。进程重启后按同一哈希核对或重发。链上回执与 Peer 存款 ID 分别用于恢复；匹配和资金释放与美元付款证明分别记录。对显示需要核对的逾期已签跨链交易，应先核对持久化哈希、BSC nonce 和桥的退款状态。使用 `npm test` 运行隔离的付款回归测试。[Peer 收款说明](https://docs.peer.xyz/developer/send) · [1Click 文档](https://docs.near-intents.org/)
+每笔跨链转账、Peer 授权和托管存款都先记录签名和哈希再广播。重启后，Ring 按原哈希核对回执。美元到账依据同一 Peer 订单内有唯一付款编号的已履约付款。可以用 `npm test` 复现文档中 $2.51 和 $9.49 两笔分批付款的对账结果。[中文流程与凭证算例](docs/settlement.md) · [English walkthrough](docs/settlement.en.md)
 
 ## 项目币
 

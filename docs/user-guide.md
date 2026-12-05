@@ -1,5 +1,7 @@
 # Ring 桌面使用教程
 
+[English user guide](user-guide.en.md) · [X Money 资金流与付款凭证](settlement.md)
+
 通过 Ring 在 BSC 创建代币时，发行人使用自己的钱包向 Flap Portal 签名。浏览市场、填写草稿和查看付款进度都可以在桌面浏览器中完成。[发币页](https://ringbsc.fun/app/launch)
 
 ## 创建代币
@@ -19,6 +21,10 @@
 签名前确认收款人的用户名、固定 X ID、归集地址和比例。收款人须能在 X Money 接收美元，整个流程无需发帖或向 Ring 提交钱包地址。用户名存在性检查无法验证对方的 X Money 开通状态。[X Money 账户条件](https://money.x.com/en/i/faq)
 
 BNB 池从归集到的 BNB 支付网络费。支持 X Money 的 BEP-20 报价池会在发行后单独请求 0.0001 BNB，用于该币归集地址在 BSC 的首次转出。若跳过，可稍后在代币详情的「X Money」页补充。
+
+![Flap 将分成拨入 BSC 归集地址，Ring 换成 Base USDC 并在 Peer 挂单，买家在 X Money 向收款人支付美元。](diagrams/funds.zh.svg)
+
+收款人可以在自己的 X Money 交易记录中核对入账。发行人可按 BSC 代币合约地址打开详情，查看「X Money」。其中的 Base 交易链接对应托管存款，美元金额随买家提交的有效付款凭证更新。[完整流程和分批付款算例](settlement.md)
 
 | 代币详情里的项目 | 如何理解 |
 | --- | --- |

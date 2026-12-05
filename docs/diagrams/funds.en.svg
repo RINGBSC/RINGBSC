@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" role="img" aria-labelledby="title desc" viewBox="0 0 840 522" width="840" height="522">
+<title id="title">Where the money moves</title>
+<desc id="desc">Flap distributes the beneficiary share to a BSC collector. 1Click swaps it into Base USDC. A buyer takes a Peer escrow order and sends dollars to the recipient using X Money.</desc>
+<defs><marker id="blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#245b84" stroke-width="1.4"/></marker><marker id="teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#076553" stroke-width="1.4"/></marker><marker id="slate" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#44576a" stroke-width="1.4"/></marker></defs>
+<rect x="0.5" y="0.5" width="839" height="521" rx="13" fill="#ffffff" stroke="#c5d0d9"/>
+<g font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="24" y="41" text-anchor="start" font-size="26" font-weight="700" fill="#17283b">Where the money moves</text>
+<text x="24" y="68" text-anchor="start" font-size="15" font-weight="400" fill="#44576a">Solid arrows move assets. The dashed arrow shows how a buyer finds the order.</text>
+<text x="24" y="112" text-anchor="start" font-size="15" font-weight="700" fill="#245b84">BSC · 56</text>
+<rect x="24" y="124" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="40" y="150" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Flap tax processor</text>
+<text x="40" y="172" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">Distributable trading tax</text>
+<rect x="564" y="124" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="580" y="150" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Token’s collector</text>
+<text x="580" y="172" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">Ring-controlled BSC address</text>
+<text x="24" y="229" text-anchor="start" font-size="15" font-weight="700" fill="#245b84">Base · 8453</text>
+<rect x="24" y="241" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="40" y="267" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Peer escrow</text>
+<text x="40" y="289" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">Holds the USDC offered for sale</text>
+<rect x="564" y="241" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="580" y="267" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Same address on Base</text>
+<text x="580" y="289" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">Receives native Base USDC</text>
+<text x="24" y="346" text-anchor="start" font-size="15" font-weight="700" fill="#076553">X Money · USD</text>
+<rect x="24" y="358" width="252" height="64" rx="9" fill="#edf7f3" stroke="#b5c9c1"/>
+<text x="40" y="384" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Peer buyer</text>
+<text x="40" y="406" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">Has an X Money account</text>
+<rect x="564" y="358" width="252" height="64" rx="9" fill="#edf7f3" stroke="#b5c9c1"/>
+<text x="580" y="384" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">X recipient</text>
+<text x="580" y="406" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">Receives USD in X Money</text>
+<path d="M284 160 L555 160" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="420" y="149" text-anchor="middle" font-size="15" font-weight="600" fill="#245b84">Beneficiary share</text>
+<path d="M690 191 L690 236" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="675" y="220" text-anchor="end" font-size="15" font-weight="600" fill="#245b84">1Click converts the quote asset</text>
+<path d="M555 277 L284 277" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="420" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#245b84">Deposit Base USDC</text>
+<path d="M150 308 L150 353" fill="none" stroke="#44576a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#slate)"/>
+<text x="163" y="332" text-anchor="start" font-size="15" font-weight="600" fill="#44576a">Order available to match</text>
+<path d="M284 394 L555 394" fill="none" stroke="#076553" stroke-width="2" marker-end="url(#teal)"/>
+<text x="420" y="383" text-anchor="middle" font-size="15" font-weight="700" fill="#076553">Buyer sends USD</text>
+<rect x="24" y="445" width="792" height="1" rx="0" fill="#c5d0d9" stroke="none"/>
+<text x="24" y="473" text-anchor="start" font-size="16" font-weight="600" fill="#17283b">Peer releases USDC to the buyer for the fulfilled part of the order.</text>
+<text x="24" y="498" text-anchor="start" font-size="15" font-weight="400" fill="#44576a">Ring reads the payment evidence from Peer to update the verified dollar total.</text>
+</g>
+</svg>

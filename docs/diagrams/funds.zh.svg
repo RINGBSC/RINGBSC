@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh" role="img" aria-labelledby="title desc" viewBox="0 0 840 522" width="840" height="522">
+<title id="title">资金如何到达 X 用户</title>
+<desc id="desc">Flap 将受益人份额划到 BSC 归集地址。1Click 换成 Base USDC 后，归集地址向 Peer 托管合约挂单。买家通过自己的 X Money 向受益人支付美元。</desc>
+<defs><marker id="blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#245b84" stroke-width="1.4"/></marker><marker id="teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#076553" stroke-width="1.4"/></marker><marker id="slate" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#44576a" stroke-width="1.4"/></marker></defs>
+<rect x="0.5" y="0.5" width="839" height="521" rx="13" fill="#ffffff" stroke="#c5d0d9"/>
+<g font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="24" y="41" text-anchor="start" font-size="26" font-weight="700" fill="#17283b">资金如何到达 X 用户</text>
+<text x="24" y="68" text-anchor="start" font-size="15" font-weight="400" fill="#44576a">实线表示资产转移，虚线表示买家可以接单。</text>
+<text x="24" y="112" text-anchor="start" font-size="15" font-weight="700" fill="#245b84">BSC · 56</text>
+<rect x="24" y="124" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="40" y="150" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Flap 税款分配合约</text>
+<text x="40" y="172" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">本次可分配的交易税</text>
+<rect x="564" y="124" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="580" y="150" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">本币归集地址</text>
+<text x="580" y="172" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">由 Ring 管理的 BSC 地址</text>
+<text x="24" y="229" text-anchor="start" font-size="15" font-weight="700" fill="#245b84">Base · 8453</text>
+<rect x="24" y="241" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="40" y="267" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Peer 托管合约</text>
+<text x="40" y="289" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">托管本批出售的 USDC</text>
+<rect x="564" y="241" width="252" height="64" rx="9" fill="#f1f5f9" stroke="#bdcdd9"/>
+<text x="580" y="267" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Base 上的同一地址</text>
+<text x="580" y="289" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">接收 Base 原生 USDC</text>
+<text x="24" y="346" text-anchor="start" font-size="15" font-weight="700" fill="#076553">X Money · USD</text>
+<rect x="24" y="358" width="252" height="64" rx="9" fill="#edf7f3" stroke="#b5c9c1"/>
+<text x="40" y="384" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">Peer 买家</text>
+<text x="40" y="406" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">使用自己的 X Money 账户</text>
+<rect x="564" y="358" width="252" height="64" rx="9" fill="#edf7f3" stroke="#b5c9c1"/>
+<text x="580" y="384" text-anchor="start" font-size="18" font-weight="700" fill="#17283b">X 收款人</text>
+<text x="580" y="406" text-anchor="start" font-size="14" font-weight="400" fill="#44576a">在自己的 X Money 收到美元</text>
+<path d="M284 160 L555 160" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="420" y="149" text-anchor="middle" font-size="15" font-weight="600" fill="#245b84">划拨受益人份额</text>
+<path d="M690 191 L690 236" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="675" y="220" text-anchor="end" font-size="15" font-weight="600" fill="#245b84">1Click 将报价资产兑换为 Base USDC</text>
+<path d="M555 277 L284 277" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="420" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#245b84">存入 Base USDC</text>
+<path d="M150 308 L150 353" fill="none" stroke="#44576a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#slate)"/>
+<text x="163" y="332" text-anchor="start" font-size="15" font-weight="600" fill="#44576a">订单可由买家接单</text>
+<path d="M284 394 L555 394" fill="none" stroke="#076553" stroke-width="2" marker-end="url(#teal)"/>
+<text x="420" y="383" text-anchor="middle" font-size="15" font-weight="700" fill="#076553">买家支付美元</text>
+<rect x="24" y="445" width="792" height="1" rx="0" fill="#c5d0d9" stroke="none"/>
+<text x="24" y="473" text-anchor="start" font-size="16" font-weight="600" fill="#17283b">每笔成交履约后，Peer 将相应的 USDC 释放给买家。</text>
+<text x="24" y="498" text-anchor="start" font-size="15" font-weight="400" fill="#44576a">Ring 从 Peer 读取付款凭证，据此更新已核验美元。</text>
+</g>
+</svg>
