@@ -195,6 +195,10 @@ const configuredProjectAddress =
   process.env.RING_TOKEN_ADDRESS || projectConfig.projectToken || "";
 if (configuredProjectAddress && !address.test(configuredProjectAddress))
   throw Error("Invalid RING_TOKEN_ADDRESS");
+function publishedProjectAddress() {
+  if (projectConfig.projectToken === null) return "";
+  return configuredProjectAddress || collector.info().route?.token || "";
+}
 async function detail(a) {
   const raw = await cached("state" + a.toLowerCase(), 45000, () =>
     flap.token(a, null),
@@ -265,8 +269,7 @@ function refresh() {
 }
 async function fullMarket() {
   refresh();
-  const projectAddress =
-    configuredProjectAddress || collector.info().route?.token || "";
+  const projectAddress = publishedProjectAddress();
   let project = null,
     projectError = "";
   if (projectAddress)
@@ -507,8 +510,9 @@ const handle = async (req, res) => {
       "Content-Security-Policy":
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://flap.mypinata.cloud data: blob:; font-src 'self'; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     });
-    if (isPage && configuredProjectAddress) {
-      const tokenMeta = '<meta name="ring-project-token" content="' + configuredProjectAddress + '">';
+    const pageToken = isPage && publishedProjectAddress();
+    if (pageToken) {
+      const tokenMeta = '<meta name="ring-project-token" content="' + pageToken + '">';
       res.end(content.toString("utf8").replace("</head>", tokenMeta + "</head>"));
     } else {
       res.end(content);

@@ -1,5 +1,5 @@
 {
-  "projectToken": "0xd3406b464415b1be66da2d07867ab70306dc7777",
+  "projectToken": null,
   "taxCollector": {
     "chainId": 56,
     "address": "0x2F983e6F0D8122D590A76F9eF97409630B9bF4A1",

@@ -311,12 +311,16 @@ function globalStats() {
   const c = S.market.project,
     available = S.market.coins.filter((x) => x.ca).length;
   if (home) {
-    const address = S.market.projectAddress || publishedCA;
+    const address = S.market.projectAddress ?? publishedCA;
     const link = $("#projectCA");
     if (address) {
       link.href = "https://bscscan.com/token/" + address;
       link.textContent = "$RING CA · " + address;
       link.hidden = false;
+    } else {
+      link.hidden = true;
+      link.removeAttribute("href");
+      link.textContent = "";
     }
     $("#fig0").textContent = c
       ? px(c.price)

@@ -488,7 +488,7 @@ export function projectToken() {
     '<div class="centerbox"><div class="panel stack"><div class="row"><img src="/assets/ring.svg" width="54" height="54" alt=""><div><small class="eyebrow">RING · BNB CHAIN</small><h1>$RING</h1></div></div><p>' +
     (S.market.projectAddress
       ? t("The official $RING contract is published on BNB Smart Chain.", "$RING 已在币安智能链发行。")
-      : t("The project owner will issue $RING on Flap.", "项目方将在 Flap 发行 $RING。")) +
+      : t("The official $RING address is currently unpublished.", "$RING 官方代币地址暂未公布。")) +
     "</p>" +
     kv(t("Issuer platform", "发行平台"), "Flap") +
     kv(

@@ -72,7 +72,7 @@ curl -fsS http://127.0.0.1:4388/api/xmoney/config
 | --- | --- |
 | `PORT`、`RING_PUBLIC_ORIGIN` | 本地监听端口、允许的公网 HTTPS 来源。 |
 | `RING_STATE_DIR` | SQLite、结算任务独占锁和默认密钥目录。默认位于源码根的 `runtime/`。 |
-| `RING_TOKEN_ADDRESS` | 公布已发行的项目币合约。优先于 `ring.config.json`。 |
+| `RING_TOKEN_ADDRESS` | 指定官网展示的项目币地址。若 `ring.config.json` 的 `projectToken` 为 `null`，官网暂停展示。其余情况下优先使用此环境变量。 |
 | `RING_BSC_RPC`、`RING_LOGS_RPC` | BSC 常规 RPC 和支持 `eth_getLogs` 的日志 RPC。 |
 | `RING_BASE_RPC` | Base 上 USDC、Gas、Peer 交易与回执的 RPC。 |
 | `RING_PAYOUT_MODE` | `preview` 预览收款规则，`live` 启动真实结算，`off` 关闭 X Money 入口并停止后台结算。 |
