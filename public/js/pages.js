@@ -1311,7 +1311,7 @@ export async function profile() {
   }
   draw();
 }
-export function docs() {
+export async function docs() {
   const sections = [
     [
       "ring",
@@ -1378,33 +1378,6 @@ export function docs() {
       ),
     ],
   ];
-  page().innerHTML =
-    '<div class="pagehead"><h1>' +
-    t("Ring documentation", "Ring 文档") +
-    '</h1><span class="tag">Flap · BSC 56</span></div><div class="docsgrid"><nav class="docnav"><span class="eyebrow">' +
-    t("Contents", "目录") +
-    "</span>" +
-    sections.map(([k, v]) => '<a href="#' + k + '">' + v + "</a>").join("") +
-    '</nav><article class="article"><p class="eyebrow">RING / BNB SMART CHAIN</p><h1>' +
-    t("The BSC launchpad", "币安链发射台") +
-    '</h1><div class="gap"></div>' +
-    sections
-      .map(
-        ([k, title, body]) =>
-          '<section id="' +
-          k +
-          '"><h2>' +
-          title +
-          "</h2><p>" +
-          body +
-          "</p></section>",
-      )
-      .join("") +
-    external(
-      "https://docs.flap.sh/en/flap/v2/developers/bonding-curve/launch-tokens",
-      t("Flap launch specification", "Flap 发行规范"),
-    ) +
-    "</article></div>";
-  if (location.hash)
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  const { renderDocs } = await import("./docs.js");
+  return renderDocs(page(), sections);
 }

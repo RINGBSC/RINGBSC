@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "docs:build": "node scripts/build-docs.mjs",
+    "docs:check": "node scripts/build-docs.mjs --check"
   },
   "engines": {
     "node": ">=22.13"
@@ -13,5 +15,8 @@
   "dependencies": {
     "@zkp2p/sdk": "0.18.0",
     "viem": "2.44.4"
+  },
+  "devDependencies": {
+    "marked": "18.4.0"
   }
 }

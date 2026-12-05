@@ -324,9 +324,17 @@ function globalStats() {
     $("#sidedepth").textContent = usd(c?.depth);
   }
 }
-async function start() {
+async function updateMarket() {
   S.market = await api("market");
   globalStats();
+}
+async function start() {
+  if (!home && page === "docs") {
+    updateMarket().catch(() => {});
+    restore().catch(() => {});
+    return docs();
+  }
+  await updateMarket();
   if (home) {
     const d = await api("stocks");
     const symbols = ["BNB", "USDT", "USDC", "MYX", "AAPL", "NVDA"];
@@ -363,7 +371,6 @@ async function start() {
     transfer: move,
     live,
     profile,
-    docs,
     launch,
     t: token,
     ring: projectToken,
@@ -389,8 +396,7 @@ start().catch((e) => {
 setInterval(async () => {
   if (document.hidden) return;
   try {
-    S.market = await api("market");
-    globalStats();
+    await updateMarket();
     document.dispatchEvent(new Event("ring:market"));
   } catch {}
 }, 60000);

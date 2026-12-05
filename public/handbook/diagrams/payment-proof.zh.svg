@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh" role="img" aria-labelledby="title desc" viewBox="0 0 840 608" width="840" height="608">
+<title id="title">一笔美元付款如何得到确认</title>
+<desc id="desc">买家通过 X Money 付款，向 Peer 提交凭证。Ring 核对存款编号，读取已履约的成交，并按不重复的付款编号登记实际美元。</desc>
+<defs><marker id="blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#245b84" stroke-width="1.4"/></marker><marker id="teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#076553" stroke-width="1.4"/></marker><marker id="slate" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.8 0.7 L7 4 L0.8 7.3" fill="none" stroke="#44576a" stroke-width="1.4"/></marker></defs>
+<rect x="0.5" y="0.5" width="839" height="607" rx="13" fill="#ffffff" stroke="#c5d0d9"/>
+<g font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="24" y="41" text-anchor="start" font-size="26" font-weight="700" fill="#17283b">一笔美元付款如何得到确认</text>
+<text x="24" y="68" text-anchor="start" font-size="15" font-weight="400" fill="#44576a">一张订单可以分批成交。挂单期间，Ring 按存款编号轮询订单。</text>
+<rect x="23" y="88" width="166" height="54" rx="7" fill="#f1f5f9" stroke="#c5d0d9"/>
+<text x="106" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#17283b">Ring</text>
+<text x="106" y="130" text-anchor="middle" font-size="13" font-weight="400" fill="#44576a">后台结算服务</text>
+<path d="M106 143 V515" stroke="#c5d0d9" stroke-dasharray="3 4" fill="none"/>
+<rect x="224" y="88" width="166" height="54" rx="7" fill="#f1f5f9" stroke="#c5d0d9"/>
+<text x="307" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#17283b">Peer</text>
+<text x="307" y="130" text-anchor="middle" font-size="13" font-weight="400" fill="#44576a">托管合约与订单数据</text>
+<path d="M307 143 V515" stroke="#c5d0d9" stroke-dasharray="3 4" fill="none"/>
+<rect x="450" y="88" width="166" height="54" rx="7" fill="#f1f5f9" stroke="#c5d0d9"/>
+<text x="533" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#17283b">买家</text>
+<text x="533" y="130" text-anchor="middle" font-size="13" font-weight="400" fill="#44576a">取得相应的 USDC</text>
+<path d="M533 143 V515" stroke="#c5d0d9" stroke-dasharray="3 4" fill="none"/>
+<rect x="652" y="88" width="166" height="54" rx="7" fill="#edf7f3" stroke="#c5d0d9"/>
+<text x="735" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#17283b">收款人</text>
+<text x="735" y="130" text-anchor="middle" font-size="13" font-weight="400" fill="#44576a">X Money 美元账户</text>
+<path d="M735 143 V515" stroke="#c5d0d9" stroke-dasharray="3 4" fill="none"/>
+<path d="M106 179 L307 179" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="206.5" y="170" text-anchor="middle" font-size="15" font-weight="600" fill="#245b84" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">授权并存入 USDC</text>
+<path d="M307 225 L106 225" fill="none" stroke="#44576a" stroke-width="2" marker-end="url(#slate)"/>
+<text x="206.5" y="216" text-anchor="middle" font-size="15" font-weight="600" fill="#44576a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">返回存款编号</text>
+<path d="M533 271 L307 271" fill="none" stroke="#44576a" stroke-width="2" marker-end="url(#slate)"/>
+<text x="420.0" y="262" text-anchor="middle" font-size="15" font-weight="600" fill="#44576a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">接下部分或全部订单</text>
+<path d="M533 317 L735 317" fill="none" stroke="#076553" stroke-width="2" marker-end="url(#teal)"/>
+<text x="634.0" y="308" text-anchor="middle" font-size="15" font-weight="600" fill="#076553" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">在 X Money 支付美元</text>
+<path d="M533 363 L307 363" fill="none" stroke="#44576a" stroke-width="2" marker-end="url(#slate)"/>
+<text x="420.0" y="354" text-anchor="middle" font-size="15" font-weight="600" fill="#44576a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">提交付款凭证</text>
+<path d="M307 409 L533 409" fill="none" stroke="#245b84" stroke-width="2" marker-end="url(#blue)"/>
+<text x="420.0" y="400" text-anchor="middle" font-size="15" font-weight="600" fill="#245b84" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">释放本笔成交的 USDC</text>
+<path d="M106 455 L307 455" fill="none" stroke="#44576a" stroke-width="2" marker-end="url(#slate)"/>
+<text x="206.5" y="446" text-anchor="middle" font-size="15" font-weight="600" fill="#44576a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">按存款编号查询</text>
+<path d="M307 501 L106 501" fill="none" stroke="#44576a" stroke-width="2" marker-end="url(#slate)"/>
+<text x="206.5" y="492" text-anchor="middle" font-size="15" font-weight="600" fill="#44576a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">返回履约及付款记录</text>
+<rect x="24" y="531" width="792" height="1" rx="0" fill="#c5d0d9" stroke="none"/>
+<text x="24" y="559" text-anchor="start" font-size="16" font-weight="600" fill="#17283b">同一订单内，Ring 对每个付款编号只计一次。</text>
+<text x="24" y="584" text-anchor="start" font-size="15" font-weight="400" fill="#44576a">存款交易和接单记录可定位订单，实际美元金额来自付款凭证。</text>
+</g>
+</svg>

@@ -24,6 +24,8 @@ BNB 池从归集到的 BNB 支付网络费。支持 X Money 的 BEP-20 报价池
 
 ![Flap 将分成拨入 BSC 归集地址，Ring 换成 Base USDC 并在 Peer 挂单，买家在 X Money 向收款人支付美元。](diagrams/funds.zh.svg)
 
+## 查看付款进度
+
 收款人可以在自己的 X Money 交易记录中核对入账。发行人可按 BSC 代币合约地址打开详情，查看「X Money」。其中的 Base 交易链接对应托管存款，美元金额随买家提交的有效付款凭证更新。[完整流程和分批付款算例](settlement.md)
 
 | 代币详情里的项目 | 如何理解 |
@@ -42,4 +44,14 @@ BNB 池从归集到的 BNB 支付网络费。支持 X Money 的 BEP-20 报价池
 - 在「跨链」选择资产、来源链、目的链、数量和接收地址。核对报价、最低到账与费用。部分路线会打开 Pangea 官方桥，由对应的来源链钱包完成操作。
 - 在「账户」按地址查看 BNB、已收录代币余额和经 Ring 创建的币。「实时数据」展示已覆盖市场与近期成交。
 
-本地启动与运营参数见[部署说明](operations.md)。默认预览模式可填写 X Money 规则和查询收款信息。普通钱包功能连接的是界面标示的真实网络。
+## 本地预览
+
+在源码根目录使用 Node.js 22.13 或更高版本、npm 和 curl。
+
+```sh
+npm ci --ignore-scripts
+node scripts/init-payouts.mjs
+npm start
+```
+
+打开 `http://127.0.0.1:4388/app/launch`。默认预览模式可填写 X Money 规则和查询收款信息。真实 X Money 发行和后台结算需要单独配置的正式实例。普通钱包功能连接的是界面标示的真实网络。[部署说明](operations.md)

@@ -1,0 +1,146 @@
+<h1>How trading tax reaches an X Money account</h1>
+<p>Suppose a creator directs 25% of a token’s distributable tax to an X user. Flap pays that share into a BSC collection address. Ring converts the funds to Base USDC and offers the USDC for sale through Peer. <strong>The person who sends dollars to the recipient is the buyer who takes the order.</strong> That buyer pays inside X Money and receives the corresponding USDC when the fill is fulfilled. Ring automates collection, conversion, order placement and reconciliation. An order can fill in installments, and timing depends on buyers and payment evidence.</p>
+<p><img src="/handbook/diagrams/funds.en.svg" width="840" height="522" loading="lazy" decoding="async" alt="The Flap tax share travels from a BSC collection address through 1Click to Base USDC in Peer escrow. A buyer pays the recipient in X Money."></p>
+<h2 id="bind-recipient">Bind the intended account to the launch</h2>
+<ol>
+<li><strong>Set the share.</strong> On the Fees step, the creator selects a tax token, X Money, a username and a share. The buy and sell tax rates determine how much tax accrues. The share determines how much <em>distributable tax</em> goes to the beneficiary. If Flap has 40 quote-asset units to distribute, a 25% share sends 10 units to the collector. With liquidity and burn both at zero, holders receive the other 75%. The dollar amount is established by the later payments.</li>
+<li><strong>Resolve the X identity.</strong> The browser predicts the tax token address with CREATE2 using the Flap Portal, the token implementation and the salt. It sends this address to <code>POST /api/xmoney/recipient</code>. Ring removes a leading <code>@</code>, lowercases the handle and looks up the numeric X account ID, <code>xid</code>. It uses the X API when a read-only credential is configured and otherwise uses a public profile resolver. The lookup identifies the account. The creator should separately confirm that the recipient can receive USD in X Money.</li>
+<li><strong>Derive a collector for these terms.</strong> Ring applies HMAC-SHA256 with its private settlement seed to the version, chain ID 56, creator wallet, predicted token address, X ID, normalized handle, share in basis points, and quote-asset details. The result derives an EVM signing account. The lookup returns public routing information and the collection address. Ring controls this collector. The recipient can receive fiat without supplying a crypto address or X credentials to Ring.</li>
+<li><strong>Bind the share to what the creator signs.</strong> In <code>newTokenV6</code>, <code>beneficiary</code> is the collector and <code>mktBps</code> is its share. A quarter is <code>2500</code> basis points. When the browser submits <code>POST /api/launch-intent</code>, Ring decodes the calldata, derives the address again and checks the token version, quote asset, share and beneficiary. The wallet review shows the handle, X ID, full collector address and percentage together. A standard V7 launch follows its own issuance path.</li>
+<li><strong>Activate the matching launch.</strong> After the creator signs, Ring checks a successful receipt, sender, Portal, calldata hash and native value. The Portal’s <code>TokenCreated</code> event must name the predicted token and the same creator. The block containing the transaction plus two subsequent blocks give three confirmations. Only the route bound to that confirmed launch intent becomes eligible for settlement. If the browser closes, the backend can recover registration from the broadcast hash or Portal logs. </li>
+</ol>
+<p>The creator signs a transaction to the BSC Flap Portal at <code>0xe2cE6ab80874Fa9Fa2aAE65D277Dd6B8e65C9De0</code>. Ring selects a salt so the predicted tax-token address ends in <code>7777</code>. The standard V7 address ends in <code>8888</code>. V6 requires <code>mktBps + deflationBps + dividendBps + lpBps</code> to total 10000, and <code>taxDuration</code> is encoded in seconds. A BNB first buy travels as the transaction value. A BEP-20 first buy sends zero native value and, when needed, an allowance for the exact quantity to the Portal.</p>
+<h2 id="tax-collection">Collect the tax and cross to Base</h2>
+<p>On the bonding curve, Flap collects tax in the quote asset. After migration to a DEX, taxed tokens can accumulate in the contract until a qualifying liquidation converts them into the quote asset for distribution. Ring reads the collector’s balance at a finalized BSC block. The newest trade and the next increase shown in <strong>Collected on BSC</strong> can therefore occur at different times. Ring applies the 10 USDC threshold later, during settlement. </p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What the worker does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Assets and networks</td>
+<td>Accepts native BNB or a supported BSC BEP-20 quote asset matched by contract in the 1Click catalog. The destination is native USDC on Base, chain ID 8453, at the same EVM address as the BSC collector. BSC gas is paid in BNB and Base gas in ETH.</td>
+</tr>
+<tr>
+<td>Gas available</td>
+<td>Leaves BNB for a BSC transfer. For a BEP-20 pool, the launch UI requests a separate initial 0.0001 BNB transfer to the collector. As needed, a small conversion from the allocation can replenish BSC BNB or Base ETH.</td>
+</tr>
+<tr>
+<td>Acceptable quote</td>
+<td>Requests an exact-input 1Click quote. Checks the assets, quantity, collector as destination and refund recipient, minimum output and deadline. At the quoted minimum output, the estimated output value must be at least 97% of estimated input value for a cash conversion, or 85% for a gas conversion. These are quote acceptance limits.</td>
+</tr>
+<tr>
+<td>Transfer threshold</td>
+<td>A cash quote must deliver at least 10 USDC at its minimum output. If gas needs replenishing first, the minimum output on the dry quote for the available source funds must reach 13 USDC. The worker then uses a small portion for gas and rechecks balances.</td>
+</tr>
+<tr>
+<td>Cross-chain confirmation</td>
+<td>Sends BNB or the exact BEP-20 amount to the quote’s deposit address and queries 1Click by that address. On bridge success it reads actual balances again. Once the collector has at least 10 USDC and enough Base ETH, Ring offers the available USDC for sale. This runs independently of the launchpad’s cross-chain menu.</td>
+</tr>
+</tbody></table>
+<p>Native Base USDC is <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code> and uses six decimal places. Ten USDC is <code>10000000</code> in base units. <strong>Collected on BSC</strong> and <strong>Available on Base</strong> report the most recently observed balances on their respective networks. </p>
+<h2 id="peer-payment">Turn a USDC sale into a dollar payment</h2>
+<p>The collector is the <strong>USDC seller</strong>. Ring uses the pinned <code>@zkp2p/sdk</code> version 0.18.0 and checks at startup that its sell capabilities include X Money and USD. The payee supplied to the SDK is the handle bound to this launch. Here is the shape of a 12 USDC order.</p>
+<pre><code class="language-js">const plan = await peer.sell.prepare({
+  amount: 12_000_000n,
+  receive: { platform: &quot;xmoney&quot;, currency: &quot;USD&quot;, payee: boundHandle },
+});
+</code></pre>
+<p>The SDK registers the handle with Peer’s payee data service. It returns the hash for this registration in <code>plan.register.hashedOnchainIds[0]</code>. Ring requires the deposit transaction’s <code>paymentMethodData[0].payeeDetails</code> to equal that hash. This binds the on-chain order to the details registered for the handle. Ring separately retains the numeric <code>xid</code> to check who owns the handle on subsequent attempts. Ring’s X API access is for reading account details. The collector signs the two Base transactions in sequence.</p>
+<ol>
+<li><code>approve</code> gives the production Peer escrow an allowance for exactly the USDC offered.</li>
+<li><code>createDeposit</code> places that amount of native Base USDC into escrow. Ring checks the X Money payment method, the USD currency, the payee hash from this registration, zero oracle spread and zero delegate. Both transactions must target Base and carry zero native transfer value.</li>
+<li>Once the deposit receipt is covered by a <code>safe</code> Base block, the SDK extracts the <code>depositId</code>. Ring stores it with the collector, USDC amount and deposit transaction hash. The page can now show <strong>Awaiting buyer</strong> with <strong>$0.00</strong> verified.</li>
+<li>A buyer takes all or part of the order, pays the handle through X Money and supplies evidence to Peer. After fulfillment, Peer releases the corresponding USDC to the buyer. Ring polls <code>peer.sell.order(depositId)</code> for the fill and payment data. The recipient can check the incoming payment in their own X Money activity. </li>
+</ol>
+<p><img src="/handbook/diagrams/payment-proof.en.svg" width="840" height="608" loading="lazy" decoding="async" alt="Sequence showing who places a deposit, who pays dollars, who supplies proof, and what Ring reads before it credits a payment."></p>
+<h2 id="payment-proof">Decide what counts as paid</h2>
+<table>
+<thead>
+<tr>
+<th>Identifier or field</th>
+<th>What it establishes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Numeric <code>xid</code> and handle</td>
+<td>Which X account the creator selected and whether the handle still resolves to it. Ring checks the ID. The buyer uses the bound handle to pay.</td>
+</tr>
+<tr>
+<td>BSC launch hash and Base deposit hash</td>
+<td>Which transaction created the token and which funded the escrow order. The link in the token page’s order table opens the Base deposit transaction.</td>
+</tr>
+<tr>
+<td><code>depositId</code></td>
+<td>Which sale the fills belong to. Ring checks the returned ID, total USDC deposited and supported order state against its stored order.</td>
+</tr>
+<tr>
+<td><code>fulfilledAt</code>, <code>paymentId</code> and <code>fiatPaid</code></td>
+<td>Which external payment was fulfilled and how many dollars were actually paid. Ring requires a fulfillment time, a payment ID and a finite, nonnegative actual amount. It uses <code>paidCurrency</code> when present, otherwise the fill’s <code>currency</code>, and requires USD.</td>
+</tr>
+</tbody></table>
+<p>For each order, Ring counts each payment ID once and rounds each actual payment to integer cents. At each poll it keeps the greater of the stored order total and the newly observed total. It then sums the stored cents across all orders for this token. This is <strong>Verified USD paid</strong>. The quoted obligation (<code>fiatOwed</code>), USDC released and escrow balance describe other parts of the sale. Ring’s evidence comes from Peer. The recipient’s own balance and incoming transfers are visible in X Money.</p>
+<p><strong>A 12 USDC order, paid in installments.</strong> This example uses two simulated receipts in the repository’s regression test. Run <code>npm test</code> to reproduce it.</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th align="right">Verified USD on this order</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Base deposit confirmed, awaiting a buyer</td>
+<td align="right">$0.00</td>
+</tr>
+<tr>
+<td>First fulfilled fill, payment ID A, $2.51 actually paid</td>
+<td align="right">$2.51</td>
+</tr>
+<tr>
+<td>A appears again alongside a fill that has not yet been fulfilled</td>
+<td align="right">$2.51</td>
+</tr>
+<tr>
+<td>Second fulfilled fill, payment ID B, $9.49 actually paid</td>
+<td align="right">$12.00</td>
+</tr>
+</tbody></table>
+<p>To check what the page reports, read <code>GET /api/xmoney/status?token=&lt;BSC-token-address&gt;</code>. The following fields illustrate the final row of the test. <code>amount</code> uses USDC base units. Both paid amounts use USD cents.</p>
+<pre><code class="language-json">{
+  &quot;payout&quot;: {
+    &quot;paidCents&quot;: 1200,
+    &quot;orders&quot;: [
+      { &quot;state&quot;: &quot;delivered&quot;, &quot;amount&quot;: &quot;12000000&quot;, &quot;paid_cents&quot;: 1200 }
+    ]
+  }
+}
+</code></pre>
+<p>Token details list the eight most recent orders, while the verified total covers all recorded orders for that token. The collector can show <strong>Accumulating</strong> while one of its existing orders is <strong>Awaiting buyer</strong> or <strong>Verifying payment</strong>. </p>
+<h2 id="recovery">Where funds wait during an interruption</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Next action and location of funds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Handle renamed, removed or reassigned</td>
+<td>Ring rechecks the fixed X ID before a new sale and before submitting its transactions again. An identity mismatch pauses new payments. If an existing order permits withdrawal, Ring attempts to return its withdrawable USDC to the Base collector. Fills already taken by a buyer continue to be tracked through Peer.</td>
+</tr>
+<tr>
+<td>X lookup temporarily unavailable or no buyer yet</td>
+<td>A lookup outage schedules a retry. While an open order waits for a buyer, its committed USDC is in Peer escrow. Verified dollars increase as qualifying receipts arrive.</td>
+</tr>
+<tr>
+<td>Bridge refund or uncertain transfer</td>
+<td>The bridge refund recipient is the BSC collector. Failed or incomplete deposits remain under review. If an already signed quote expires and submission is uncertain, the worker preserves the original transaction for reconciliation by hash, nonce and refund status.</td>
+</tr>
+<tr>
+<td>Worker restart or late evidence</td>
+<td>One worker holds the lock for a state directory. It saves the signed transaction and hash before broadcasting. On restart it checks the same hash and can resubmit the same transaction. Settlement receipts are checked against BSC’s <code>finalized</code> block or Base’s <code>safe</code> block. Terminal orders with incomplete fulfilled-payment evidence are polled again.</td>
+</tr>
+</tbody></table>
+<p>Self-hosted instances start in <code>preview</code> for drafting and inspection. Real settlement uses <code>live</code>, the persistent seed and the durable ledger together. Restoring those as a pair preserves control of existing collectors and the record of outstanding transactions. </p>
