@@ -2,8 +2,9 @@
 <p>假设发行人给一位 X 用户分配 25% 的交易税。交易发生后，Flap 将可分配税款中的这部分拨给该币的 BSC 归集地址。Ring 用这笔资产换取 Base USDC，在 Peer 上出售。<strong>真正向收款人支付美元的是接单的买家</strong>。买家在自己的 X Money 中付款，履约后取得相应的 USDC。Ring 的后台负责归集、换汇、挂单和对账。成交可以分批，到账时间取决于买家及付款凭证。</p>
 <p><img src="/handbook/diagrams/funds.zh.svg" width="840" height="522" loading="lazy" decoding="async" alt="从 BSC 的 Flap 税款，经归集地址、1Click、Base USDC 和 Peer 托管，到买家向 X 用户支付美元。"></p>
 <h2 id="bind-recipient">发行时如何把用户名绑定到收税地址</h2>
+<p>任何人都可以连接自己的钱包、输入收款用户名并签名发行。用户名入口自动准备头像、代币资料和收款规则，买税、卖税默认各 3%，可分配税款默认 100% 归该 X 收款人。发行人可在签名前修改比例。</p>
 <ol>
-<li><strong>发行人确定分成。</strong> 在「费用」选择税费代币、X Money、收款用户名和分成。买卖税率决定交易产生多少税，分成比例决定可分配税款中有多少归受益人。例如，Flap 本轮有 40 个报价资产单位可分配，25% 对应 10 个单位。若销毁和流动性份额都为零，持有人份额为 75%。实际美元金额要等买家付款后才确定。</li>
+<li><strong>发行人确定分成。</strong> 在用户名表单设置收款用户名和分成。自定义发行可在「费用」选择税费代币和 X Money。买卖税率决定交易产生多少税，分成比例决定可分配税款中有多少归受益人。例如，Flap 本轮有 40 个报价资产单位可分配，25% 对应 10 个单位。若销毁和流动性份额都为零，持有人份额为 75%。实际美元金额要等买家付款后才确定。</li>
 <li><strong>Ring 找到具体的 X 账号。</strong> 浏览器根据 Flap Portal、税费代币实现合约及 salt，通过 CREATE2 计算预计代币地址，然后调用 <code>POST /api/xmoney/recipient</code>。后台去掉开头的 <code>@</code>，统一转为小写，查询用户名并记录固定数字 <code>xid</code>。配置官方只读凭据时查询 X API，默认使用公开资料解析服务。查询确认的是用户名与账号的对应关系。发行人应向收款人确认该账户已能通过 X Money 接收美元。</li>
 <li><strong>Ring 派生每个规则独立的归集地址。</strong> 后台将版本、链 ID 56、发行钱包、预计代币地址、固定 X ID、规范用户名、分成基点、报价合约及资产信息，与服务私有种子一同输入 HMAC-SHA256，用结果派生 EVM 账户。收款信息查询只返回公开地址和规则。该地址由 Ring 的结算服务控制，收款人无需提供加密钱包或 X 登录凭据。</li>
 <li><strong>发行人将分成写进 Flap 合约调用。</strong> 在税币的 <code>newTokenV6</code> 中，<code>beneficiary</code> 是归集地址，<code>mktBps</code> 是受益人占可分配税款的基点数，25% 写为 <code>2500</code>。后台解码 <code>POST /api/launch-intent</code> 提交的 calldata，复算归集地址，检查代币版本、报价合约和比例。钱包复核页显示用户名、固定 X ID、完整归集地址及比例。普通 V7 代币使用另一条发行路径。</li>

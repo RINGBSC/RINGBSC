@@ -25,7 +25,7 @@ flowchart LR
 | HTTP 与静态站 | [server.mjs](../server.mjs) | 仅监听回环地址，检查 Host 和写请求来源，提供页面、接口、缓存和定时任务。 |
 | 桌面应用 | [main.js](../public/js/main.js)、[ui.js](../public/js/ui.js)、[pages.js](../public/js/pages.js) | 页面入口、中英文、行情和详情页。视觉资源、字体、样式随 `public/` 提供。 |
 | 钱包及交易 | [wallet.js](../public/js/wallet.js)、[trade.js](../public/js/trade.js) | 选择钱包与链、模拟、估算 Gas、复核、广播与回执。 |
-| 发行与元数据 | [launch.js](../public/js/launch.js)、[flap.js](../public/js/flap.js)、[salt-worker.js](../public/js/salt-worker.js)、[metadata.mjs](../metadata.mjs) | 管理草稿和首购、计算预计地址、编码 Portal 调用、校验并上传 WebP。 |
+| 发行与元数据 | [launch-x.js](../public/js/launch-x.js)、[launch.js](../public/js/launch.js)、[flap.js](../public/js/flap.js)、[salt-worker.js](../public/js/salt-worker.js)、[metadata.mjs](../metadata.mjs) | 管理草稿和首购、计算预计地址、编码 Portal 调用、校验并上传 WebP。 |
 | 市场与索引 | [market.mjs](../market.mjs)、[flap-store.mjs](../flap-store.mjs) | 解析 Flap 公开资料，读取代币状态，登记 Ring 发行，聚合观察价及成交。 |
 | 跨链菜单 | [pangea-bridge.mjs](../pangea-bridge.mjs)、[bridge.js](../public/js/bridge.js)、[网络定义](../public/js/bridge-networks.js) | 归并多链池、活动、路线和费用，复核可由 Ring 提交的标准 OFT 调用。 |
 | X Money | [身份与账本](../xmoney.mjs)、[资产目录](../payout-assets.mjs)、[链与 Peer 适配](../payout-network.mjs)、[结算任务](../payout-worker.mjs) | 绑定受益人、归集、兑换、挂单、跟踪凭证。 |

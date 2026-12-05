@@ -1613,3 +1613,36 @@ dialog .body {
 .bridgeFeedTools .sel {
   font-weight: 650;
 }
+
+.x-launch {
+  max-width: 1120px;
+  margin: 8px auto;
+}
+.x-launch > header {
+  margin-bottom: 8px;
+}
+.x-launch .launchgrid {
+  gap: 24px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+}
+.x-launch .panel .note {
+  margin: 0;
+}
+.x-launch .x-options {
+  margin-top: 15px;
+}
+.x-launch .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.x-launch canvas {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  flex: none;
+}
+.x-launch .coin-id > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

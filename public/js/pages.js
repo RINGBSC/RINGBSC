@@ -502,7 +502,7 @@ export function projectToken() {
     '<div class="footlinks">' +
     external("https://flap.sh/", t("Visit Flap", "访问 Flap"), "outline") +
     '<a class="outline" href="/app/collector">' +
-    t("Flap tax collector", "Flap 收税合约") +
+    t("$RING tax collector", "$RING 专用收税合约") +
     "</a>" +
     '<a class="primary" href="/app/explore">' +
     t("Explore markets", "探索市场") +

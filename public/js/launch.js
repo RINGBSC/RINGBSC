@@ -26,8 +26,10 @@ import {
   predicted,
 } from "./flap.js";
 import { formatUnits, parseUnits, getAddress } from "./ethers.js";
-const draftKey = "ring.flap.draft.v1",
-  pendingKey = "ring.flap.pending";
+import { renderXLaunch } from "./launch-x.js";
+const pendingKey = "ring.flap.pending";
+const quickDraftKey = "ring.flap.x-draft.v1",
+  customDraftKey = "ring.flap.draft.v1";
 const fresh = () => ({
   name: "",
   symbol: "",
@@ -80,6 +82,9 @@ function field(id, label, value, placeholder = "", extra = "") {
   );
 }
 export async function launch() {
+  const params = new URLSearchParams(location.search);
+  const quick = !params.has("pair") && params.get("mode") !== "custom";
+  const draftKey = quick ? quickDraftKey : customDraftKey;
   let xConfig = { enabled: false, thresholdUSDC: 10 };
   const loadConfig = api("xmoney/config").catch(() => xConfig);
   let stockRows = [];
@@ -88,8 +93,19 @@ export async function launch() {
       stockRows = d.tokens.filter((x) => x.category !== "crypto");
     })
     .catch(() => {});
-  let f = { ...fresh(), ...read(draftKey, {}) },
-    stage = Math.min(3, Math.max(0, Number(f.step) || 0)),
+  let f = {
+      ...fresh(),
+      ...(quick
+        ? {
+            kind: "tax",
+            beneficiaryMode: "xmoney",
+            marketing: "100",
+            holders: "0",
+          }
+        : {}),
+      ...read(draftKey, {}),
+    },
+    stage = quick ? 3 : Math.min(3, Math.max(0, Number(f.step) || 0)),
     locked = false,
     worker = null,
     saltResult = null,
@@ -225,6 +241,11 @@ export async function launch() {
       "</p></section>";
   }
   function render() {
+    if (quick) {
+      renderXLaunch({ root, draft: f, progress, save, submit: next });
+      recovery();
+      return;
+    }
     const labels = [
       t("Coin & chain", "代币与链"),
       t("Fees", "费用"),
@@ -234,7 +255,9 @@ export async function launch() {
     root.innerHTML =
       '<div class="launchhead"><div class="row"><h2>' +
       t("Create a coin", "创建代币") +
-      '</h2><button class="outline" id="drafts">' +
+      '</h2><a class="outline" href="/app/launch">' +
+      t("Launch with an X username", "用 X 用户名发行") +
+      '</a><button class="outline" id="drafts">' +
       t("Draft", "草稿") +
       '</button></div><div class="steps">' +
       labels
@@ -689,6 +712,24 @@ export async function launch() {
     el.hidden = !s;
     el.textContent = s;
   }
+  async function pinMetadata(image, creator, details) {
+    const d = await api("flap-upload", {
+      image,
+      creator,
+      description: details.description,
+      website: details.website,
+      twitter: details.twitter,
+      telegram: details.telegram,
+    });
+    if (!cidOK(d.cid))
+      throw Error(
+        t(
+          "Flap did not return a valid metadata CID.",
+          "Flap 未返回有效的元数据 CID。",
+        ),
+      );
+    return d.cid;
+  }
   async function upload() {
     if (locked) return;
     if (!S.account) {
@@ -707,16 +748,7 @@ export async function launch() {
     locked = true;
     $("#uploadMeta").disabled = true;
     try {
-      const d = await api("flap-upload", {
-        image: f.image,
-        creator: S.account,
-        description: f.description,
-        website: f.website,
-        twitter: f.twitter,
-        telegram: f.telegram,
-      });
-      if (!cidOK(d.cid)) throw Error("Flap did not return a valid CID");
-      f.cid = d.cid;
+      f.cid = await pinMetadata(f.image, S.account, f);
       save();
       progress = t(
         "Flap returned the pinned metadata CID.",
@@ -745,7 +777,15 @@ export async function launch() {
       if (!f.cachedSalt?.expected) continue;
       const owner = row.account;
       try {
-        const plan = buildLaunch(f, owner, f.cachedSalt.salt);
+        const payee =
+          xMode() && f.lastPayout?.owner === owner.toLowerCase()
+            ? f.lastPayout.collector
+            : null;
+        const plan = buildLaunch(
+          payee ? { ...f, beneficiary: payee } : f,
+          owner,
+          f.cachedSalt.salt,
+        );
         if (plan.tx.data !== row.data) continue;
         p.push({
           id: row.id,
@@ -763,6 +803,15 @@ export async function launch() {
     for (let i = 0; i < 5; i++) {
       try {
         const r = await api("launch-receipt", { id: item.id, hash: item.hash });
+        for (const key of [quickDraftKey, customDraftKey]) {
+          const saved = read(key, null);
+          if (
+            saved?.cachedSalt?.expected?.toLowerCase() ===
+              r.ca?.toLowerCase() &&
+            r.ca
+          )
+            localStorage.removeItem(key);
+        }
         localStorage.setItem(
           pendingKey,
           JSON.stringify(pending().filter((p) => p.id !== item.id)),
@@ -801,7 +850,6 @@ export async function launch() {
           b.disabled = true;
           try {
             const r = await verify(rows[+b.dataset.recover]);
-            localStorage.removeItem(draftKey);
             location.assign("/app/t/" + r.slug);
           } catch (e) {
             message(e.message);
@@ -871,6 +919,22 @@ export async function launch() {
         connect();
         return;
       }
+      if (quick) {
+        xConfig = await loadConfig;
+        if (!xConfig.enabled) xConfig = await api("xmoney/config");
+        checkX();
+        const rates = [basis(f.buy), basis(f.sell)];
+        if (
+          rates.some((v) => v < 100 || v > 1000) ||
+          basis(f.marketing) > 10000
+        )
+          throw Error(
+            t(
+              "Use 1–10% buy and sell tax and a share of up to 100%.",
+              "买税和卖税可填 1–10%，X 用户分成最高为 100%。",
+            ),
+          );
+      }
       if (
         pending().some(
           (p) =>
@@ -885,7 +949,7 @@ export async function launch() {
             "请先核对下方待确认发行回执。",
           ),
         );
-      if (!f.cid)
+      if (!quick && !f.cid)
         throw Error(
           t(
             "Publish the metadata or enter a Flap-pinned CID first.",
@@ -901,13 +965,21 @@ export async function launch() {
         );
       const owner = S.account;
       const p = await ensure("bsc", owner);
+      const tokenKey = quick
+        ? JSON.stringify([owner.toLowerCase(), xName(), f.name, f.symbol])
+        : "";
+      if (quick && f.quickTokenKey !== tokenKey) {
+        f.cachedSalt = null;
+        saltResult = null;
+        f.quickTokenKey = tokenKey;
+        save();
+      }
       message(
         t(
           "Checking metadata and computing the Flap address…",
           "正在验证元数据并计算 Flap 地址…",
         ),
       );
-      await api("flap-meta?cid=" + encodeURIComponent(f.cid));
       const { salt } = await mine();
       let recipient = null;
       if (xMode()) {
@@ -921,12 +993,40 @@ export async function launch() {
         });
         if (
           !valid(recipient.collector) ||
+          typeof recipient.xid !== "string" ||
+          !/^[1-9]\d{0,19}$/.test(recipient.xid) ||
           recipient.handle !== xName() ||
           recipient.bps !== basis(f.marketing) ||
           recipient.quote.toLowerCase() !== (f.quote || NATIVE).toLowerCase()
         )
           throw Error(t("Payout configuration mismatch", "收款设置不匹配"));
+        f.lastPayout = {
+          owner: owner.toLowerCase(),
+          collector: recipient.collector,
+        };
       }
+      if (quick) {
+        if (!cidOK(f.cid) || f.quickMetaKey !== tokenKey) {
+          await ensure("bsc", owner, false);
+          message(
+            t(
+              "Publishing this token’s artwork and metadata to Flap IPFS…",
+              "正在将这枚代币的头像和资料发布至 Flap IPFS…",
+            ),
+          );
+          f.cid = await pinMetadata(
+            $("#xTokenIcon").toDataURL("image/webp", 0.9),
+            owner,
+            {
+              description: "Trading-tax recipient on X: @" + xName() + ".",
+            },
+          );
+          f.quickMetaKey = tokenKey;
+        }
+      }
+      save();
+      // The shortcut already has Flap’s upload acknowledgement. A new CID can take time to reach the gateway.
+      if (!quick) await api("flap-meta?cid=" + encodeURIComponent(f.cid));
       const plan = buildLaunch(
         recipient ? { ...f, beneficiary: recipient.collector } : f,
         owner,
@@ -1059,7 +1159,6 @@ export async function launch() {
         },
       });
       const c = await verify({ ...item, hash: item.hash || hash });
-      localStorage.removeItem(draftKey);
       location.assign("/app/t/" + c.slug);
     } catch (e) {
       message(e.shortMessage || e.message);
@@ -1069,7 +1168,7 @@ export async function launch() {
       btn.disabled = false;
     }
   }
-  const pair = new URLSearchParams(location.search).get("pair");
+  const pair = params.get("pair");
   if (pair && valid(pair)) {
     try {
       const a = await api("quote-asset?address=" + pair);

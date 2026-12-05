@@ -6,7 +6,8 @@
   "scripts": {
     "test:desktop": "node desktop.mjs",
     "test:evm": "node local-evm.mjs",
-    "test:collector": "node collector.mjs"
+    "test:collector": "node collector.mjs",
+    "test:x-launch": "node x-launch.mjs"
   },
   "devDependencies": {
     "ganache": "7.9.2",

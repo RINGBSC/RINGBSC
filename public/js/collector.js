@@ -8,14 +8,20 @@ export async function showCollector() {
     page = $("#page");
   const txLink = (hash, label) =>
     external("https://bscscan.com/tx/" + hash, label);
-  const title = t("Flap tax collector", "Flap 收税合约");
+  const title = t("$RING tax collector", "$RING 专用收税合约");
+  const createLink =
+    '<a class="primary" href="/app/launch">' +
+    t("Create your own token", "创建自己的代币") +
+    "</a>";
   if (!config) {
     page.innerHTML =
       '<div class="panel stack"><h1>' +
       title +
       "</h1><p>" +
       t("Deployment details are pending.", "等待公布部署信息。") +
-      "</p></div>";
+      "</p>" +
+      createLink +
+      "</div>";
     return;
   }
   const symbols = config.quotes.map((q) => esc(q.symbol)).join(" · ");
@@ -35,9 +41,11 @@ export async function showCollector() {
     "&chain=bnb&lang=" +
     (S.lang === "zh" ? "zh" : "en");
   page.innerHTML =
-    '<div class="stack"><header><h1>' +
+    '<div class="stack"><header class="between"><h1>' +
     title +
-    '</h1></header><section class="panel stack">' +
+    "</h1>" +
+    createLink +
+    '</header><section class="panel stack">' +
     kv(
       t("BSC contract", "BSC 合约"),
       external(
@@ -58,7 +66,7 @@ export async function showCollector() {
     (!route
       ? external(
           flapUrl,
-          t("Launch on Flap with this collector", "在 Flap 用此合约发行"),
+          t("Issue the project’s $RING on Flap", "项目方在 Flap 发行 $RING"),
           "outline",
         )
       : "") +

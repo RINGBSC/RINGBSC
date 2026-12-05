@@ -120,7 +120,7 @@ try {
     }
     await route.fulfill({ json: data });
   });
-  await page.goto(new URL("/app/launch", origin).href);
+  await page.goto(new URL("/app/launch?mode=custom", origin).href);
   await page.locator("#name").fill("Ring fixture");
   await page.locator("#symbol").fill("QA");
   await page.locator("summary").first().click();

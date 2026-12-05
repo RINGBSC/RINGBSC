@@ -33,7 +33,7 @@ curl -fsS http://127.0.0.1:4388/api/market
 
 | POST 路径（相对 `/api/`） | 请求内容 | 返回与作用 |
 | --- | --- | --- |
-| `flap-upload` | `creator`、WebP data URL `image`、`description` 及可选外链 | 真正向 Flap 发布文件及元数据，返回 `cid`。 |
+| `flap-upload` | `creator`、WebP 或 PNG data URL `image`、`description` 及可选外链 | 真正向 Flap 发布文件及元数据，返回 `cid`。 |
 | `flap-quote` | `slug`、`side`、`amount`，可选 `user` | `side` 为 `buy` 或 `sell`，输入和返回的 `amount` 都使用各自资产的最小单位。 |
 | `cross-chain/quote` | `slug`、`from`、`to`、人类可读数量字符串 `amount`，可选 `user`、`recipient` | 返回 `expires`、`decimals`、`routes`。提供 `call` 的路线可由页面复核，其他可用路线通过官方桥处理。 |
 | `xmoney/recipient` | 发起钱包 `owner`、预计代币 `token`、X 用户名 `handle`、整数 `bps`、可选报价地址 `quote` | 返回规范用户名、固定 `xid`、`collector`、分成和资产信息。这个查询本身不写入收款规则。 |

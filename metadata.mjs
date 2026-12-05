@@ -4,18 +4,21 @@ export async function uploadMetadata(b, requireValue) {
     /^0x[\da-f]{40}$/i.test(b.creator || ""),
     "A creator wallet is required",
   );
-  requireValue(
+  const imageHeader =
     typeof b.image === "string" &&
-      b.image.startsWith("data:image/webp;base64,"),
-    "Choose an image",
-  );
-  const bytes = Buffer.from(b.image.slice(23), "base64");
+    /^data:image\/(webp|png);base64,/.exec(b.image);
+  requireValue(imageHeader, "Choose a WebP or PNG image");
+  const format = imageHeader[1];
+  const bytes = Buffer.from(b.image.slice(imageHeader[0].length), "base64");
+  const matches =
+    format === "webp"
+      ? bytes.toString("ascii", 0, 4) === "RIFF" &&
+        bytes.toString("ascii", 8, 12) === "WEBP"
+      : bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" &&
+        bytes.toString("ascii", 12, 16) === "IHDR";
   requireValue(
-    bytes.length > 16 &&
-      bytes.length <= 1_200_000 &&
-      bytes.toString("ascii", 0, 4) === "RIFF" &&
-      bytes.toString("ascii", 8, 12) === "WEBP",
-    "Invalid WebP image",
+    bytes.length > 16 && bytes.length <= 1_200_000 && matches,
+    "Invalid token image",
   );
   const meta = {
     creator: b.creator,
@@ -43,7 +46,11 @@ export async function uploadMetadata(b, requireValue) {
     }),
   );
   form.append("map", JSON.stringify({ 0: ["variables.file"] }));
-  form.append("0", new Blob([bytes], { type: "image/webp" }), "coin.webp");
+  form.append(
+    "0",
+    new Blob([bytes], { type: "image/" + format }),
+    "coin." + format,
+  );
   const r = await fetch("https://funcs.flap.sh/api/upload", {
     method: "POST",
     body: form,
