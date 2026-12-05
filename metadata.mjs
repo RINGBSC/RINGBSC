@@ -1,0 +1,58 @@
+import { cidOK } from "./public/js/flap.js";
+export async function uploadMetadata(b, requireValue) {
+  requireValue(
+    /^0x[\da-f]{40}$/i.test(b.creator || ""),
+    "A creator wallet is required",
+  );
+  requireValue(
+    typeof b.image === "string" &&
+      b.image.startsWith("data:image/webp;base64,"),
+    "Choose an image",
+  );
+  const bytes = Buffer.from(b.image.slice(23), "base64");
+  requireValue(
+    bytes.length > 16 &&
+      bytes.length <= 1_200_000 &&
+      bytes.toString("ascii", 0, 4) === "RIFF" &&
+      bytes.toString("ascii", 8, 12) === "WEBP",
+    "Invalid WebP image",
+  );
+  const meta = {
+    creator: b.creator,
+    description: String(b.description || "").slice(0, 1500),
+  };
+  for (const key of ["website", "twitter", "telegram"]) {
+    if (!b[key]) {
+      meta[key] = null;
+      continue;
+    }
+    const u = new URL(b[key]);
+    requireValue(
+      ["http:", "https:"].includes(u.protocol) && u.href.length <= 1200,
+      "Invalid social link",
+    );
+    meta[key] = u.href;
+  }
+  const form = new FormData();
+  form.append(
+    "operations",
+    JSON.stringify({
+      query:
+        "mutation Create($file: Upload!, $meta: MetadataInput!) { create(file: $file, meta: $meta) }",
+      variables: { file: null, meta },
+    }),
+  );
+  form.append("map", JSON.stringify({ 0: ["variables.file"] }));
+  form.append("0", new Blob([bytes], { type: "image/webp" }), "coin.webp");
+  const r = await fetch("https://funcs.flap.sh/api/upload", {
+    method: "POST",
+    body: form,
+    signal: AbortSignal.timeout(40000),
+  });
+  const d = await r.json();
+  if (!r.ok || !cidOK(d.data?.create))
+    throw Error(
+      d.errors?.[0]?.message || "Flap could not pin the image and metadata",
+    );
+  return { cid: d.data.create };
+}

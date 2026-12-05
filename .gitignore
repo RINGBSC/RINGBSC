@@ -1,0 +1,17 @@
+node_modules/
+runtime/
+*.seed
+.env
+.env.*
+*.sqlite*
+.DS_Store
+payout-keys/
+*.env
+*.pem
+*.key
+*.p12
+*.sqlite-wal
+*.sqlite-shm
+*.log
+.idea/
+.vscode/

@@ -1,0 +1,27 @@
+[Unit]
+Description=Ring BSC launchpad
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=ring
+Group=ring
+WorkingDirectory=/opt/ring/current
+ExecStart=/usr/bin/node /opt/ring/current/server.mjs
+Environment=NODE_ENV=production
+Environment=RING_STATE_DIR=/var/lib/ring
+Environment=RING_PAYOUT_MODE=preview
+EnvironmentFile=-/etc/ring/ring.env
+StateDirectory=ring
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

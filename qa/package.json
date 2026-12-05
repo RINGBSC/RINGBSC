@@ -1,0 +1,14 @@
+{
+  "name": "ring-offline-qa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:desktop": "node desktop.mjs",
+    "test:evm": "node local-evm.mjs"
+  },
+  "devDependencies": {
+    "ganache": "7.9.2",
+    "playwright-core": "1.65.1"
+  }
+}
