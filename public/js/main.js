@@ -34,6 +34,7 @@ document.documentElement.lang = S.lang === "zh" ? "zh-CN" : "en";
 const home = location.pathname === "/",
   paths = location.pathname.split("/").filter(Boolean),
   page = paths[1] || "explore";
+const publishedCA = document.querySelector('meta[name="ring-project-token"]')?.content || "";
 const nav = [
   ["explore", t("Explore", "发现")],
   ["swap", t("Swap", "兑换")],
@@ -132,7 +133,9 @@ if (home) {
     t("Create a token", "创建代币") +
     '</a><a class="link" href="/app/explore">' +
     t("Open app", "进入应用") +
-    ' →</a></div><div class="worlds" id="pairWorlds"></div></main><footer class="land-foot">' +
+    ' →</a></div><a id="projectCA" class="project-ca" target="_blank" rel="noopener noreferrer" ' +
+    (publishedCA ? 'href="https://bscscan.com/token/' + esc(publishedCA) + '">$RING CA · ' + esc(publishedCA) : 'hidden>') +
+    '</a><div class="worlds" id="pairWorlds"></div></main><footer class="land-foot">' +
     [
       "$RING · Flap",
       t("BSC markets", "BSC 市场"),
@@ -308,9 +311,16 @@ function globalStats() {
   const c = S.market.project,
     available = S.market.coins.filter((x) => x.ca).length;
   if (home) {
+    const address = S.market.projectAddress || publishedCA;
+    const link = $("#projectCA");
+    if (address) {
+      link.href = "https://bscscan.com/token/" + address;
+      link.textContent = "$RING CA · " + address;
+      link.hidden = false;
+    }
     $("#fig0").textContent = c
       ? px(c.price)
-      : t("Address pending", "待公布地址");
+      : address ? t("Price unavailable", "暂无价格") : t("Address pending", "待公布地址");
     $("#fig1").textContent = n(available);
     $("#fig2").textContent = usd(
       S.market.coins

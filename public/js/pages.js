@@ -486,15 +486,16 @@ export function projectToken() {
   if (c) return flapDetail(c);
   page().innerHTML =
     '<div class="centerbox"><div class="panel stack"><div class="row"><img src="/assets/ring.svg" width="54" height="54" alt=""><div><small class="eyebrow">RING · BNB CHAIN</small><h1>$RING</h1></div></div><p>' +
-    t(
-      "The project owner will issue $RING on Flap. The verified BSC contract address will appear here.",
-      "项目方将在 Flap 自行发行 $RING。已核对的 BSC 合约地址将在此公布。",
-    ) +
+    (S.market.projectAddress
+      ? t("The official $RING contract is published on BNB Smart Chain.", "$RING 已在币安智能链发行。")
+      : t("The project owner will issue $RING on Flap.", "项目方将在 Flap 发行 $RING。")) +
     "</p>" +
     kv(t("Issuer platform", "发行平台"), "Flap") +
     kv(
       t("Contract", "合约地址"),
-      esc(S.market.projectAddress || t("Awaiting announcement", "待公布")),
+      S.market.projectAddress
+        ? external(scans.bsc + "/token/" + S.market.projectAddress, esc(S.market.projectAddress))
+        : t("Awaiting announcement", "待公布"),
     ) +
     (S.market.projectError
       ? '<p class="msg">' + esc(S.market.projectError) + "</p>"

@@ -507,7 +507,12 @@ const handle = async (req, res) => {
       "Content-Security-Policy":
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://flap.mypinata.cloud data: blob:; font-src 'self'; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     });
-    res.end(content);
+    if (isPage && configuredProjectAddress) {
+      const tokenMeta = '<meta name="ring-project-token" content="' + configuredProjectAddress + '">';
+      res.end(content.toString("utf8").replace("</head>", tokenMeta + "</head>"));
+    } else {
+      res.end(content);
+    }
   } catch (e) {
     json(
       { error: e.code === "ENOENT" ? "Not found" : e.message },

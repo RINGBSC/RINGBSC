@@ -339,6 +339,14 @@ strong {
   color: var(--ink);
   font-weight: 480;
 }
+.hero .project-ca {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  color: var(--muted);
+  font: 500 12px/1.5 ui-monospace, monospace;
+}
+.hero .project-ca:hover { color: var(--ink); text-decoration: underline; }
 .hero .actions {
   margin-top: 34px;
   gap: 24px;

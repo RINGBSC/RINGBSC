@@ -144,6 +144,8 @@ Ring 按订单对付款编号去重，将每笔实付美元四舍五入为整数
 
 ## 项目币
 
+**$RING 的 BSC 代币合约** `0xd3406b464415b1be66da2d07867ab70306dc7777`。[在 BscScan 查看](https://bscscan.com/token/0xd3406b464415b1be66da2d07867ab70306dc7777) · [Ring 项目币页面](https://ringbsc.fun/app/ring)
+
 项目方使用指定发行钱包自行在 Flap 官网发行 $RING。Ring 从 BSC 最终确认的回执核对创建人、实际代币、受益合约和税款分成，随后启用项目币页面与结算任务。运维也可以显式设置已核实的 `projectToken` 或 `RING_TOKEN_ADDRESS`。已部署的收税合约、交易回执和支持资产见站内收税页。[收税合约与公开结算入口](https://ringbsc.fun/app/collector) · [Solidity 源码](contracts/RingTaxCollector.sol) · [主网部署回执](https://bscscan.com/tx/0x8be03e52dc45897601acddba23fd6f18b05abe8b535cbab2b1256986ac02ac0c) · [Sourcify 精确匹配验证](https://repo.sourcify.dev/56/0x2F983e6F0D8122D590A76F9eF97409630B9bF4A1)
 
 ## 使用入口
