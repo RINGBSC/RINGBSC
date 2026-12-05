@@ -159,6 +159,7 @@ if (home) {
         launch: t("Create a coin", "创建代币"),
         t: t("Coin", "代币详情"),
         docs: t("Docs", "文档"),
+        collector: t("Tax collector", "收税合约"),
         ring: "$RING",
       }[page] ||
       "Ring") + " · Ring";
@@ -334,6 +335,12 @@ async function updateMarket() {
   globalStats();
 }
 async function start() {
+  if (!home && page === "collector") {
+    updateMarket().catch(() => {});
+    await restore().catch(() => {});
+    const { showCollector } = await import("./collector.js");
+    return showCollector();
+  }
   if (!home && page === "docs") {
     updateMarket().catch(() => {});
     restore().catch(() => {});

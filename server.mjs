@@ -3,6 +3,7 @@ import { payoutAssets } from "./payout-assets.mjs";
 import { createPayouts, loadPayoutSeed } from "./xmoney.mjs";
 import { createWorker, startPayoutWorker } from "./payout-worker.mjs";
 import { payoutNetwork } from "./payout-network.mjs";
+import { createCollector } from "./collector.mjs";
 import https from "node:https";
 import { createPangeaBridge } from "./pangea-bridge.mjs";
 import { createFlapStore } from "./flap-store.mjs";
@@ -153,21 +154,46 @@ if (!["preview", "live", "off"].includes(payoutMode))
   throw Error("Unknown RING_PAYOUT_MODE");
 flap.payouts.config.preview = payoutMode === "preview";
 if (payoutMode === "off") flap.payouts.config.enabled = false;
-if (seed && payoutMode === "live") {
-  const settlement = startPayoutWorker(
-    stateDir,
-    createWorker(flap.db, flap.payouts, payoutNetwork()),
-  );
-  process.once("exit", () => settlement.stop());
-  setInterval(() => flap.recoverPayouts().catch(() => {}), 15000).unref();
-}
-flap.observe(board.coins, board.at);
 const projectConfig = JSON.parse(
   await readFile(path.join(root, "ring.config.json"), "utf8"),
 );
-const projectAddress =
+const isLive = Boolean(seed && payoutMode === "live");
+const settlementNetwork = isLive ? payoutNetwork() : null;
+const collector = createCollector({
+  db: flap.db,
+  payouts: flap.payouts,
+  rpc: flap.rpc,
+  config: projectConfig.taxCollector,
+  network: settlementNetwork,
+  live: isLive,
+});
+if (isLive) {
+  settlementNetwork.vaultSettlement = async (row) => {
+    if (
+      row.externalVault !== projectConfig.taxCollector?.address?.toLowerCase()
+    )
+      return null;
+    try {
+      return await collector.nextQuote();
+    } catch (error) {
+      if (error.status === 409) return null;
+      throw error;
+    }
+  };
+  const settlement = startPayoutWorker(
+    stateDir,
+    createWorker(flap.db, flap.payouts, settlementNetwork),
+  );
+  process.once("exit", () => settlement.stop());
+  setInterval(() => flap.recoverPayouts().catch(() => {}), 15000).unref();
+  const syncCollector = () => collector.sync().catch(() => {});
+  syncCollector();
+  setInterval(syncCollector, 30000).unref();
+}
+flap.observe(board.coins, board.at);
+const configuredProjectAddress =
   process.env.RING_TOKEN_ADDRESS || projectConfig.projectToken || "";
-if (projectAddress && !address.test(projectAddress))
+if (configuredProjectAddress && !address.test(configuredProjectAddress))
   throw Error("Invalid RING_TOKEN_ADDRESS");
 async function detail(a) {
   const raw = await cached("state" + a.toLowerCase(), 45000, () =>
@@ -239,6 +265,8 @@ function refresh() {
 }
 async function fullMarket() {
   refresh();
+  const projectAddress =
+    configuredProjectAddress || collector.info().route?.token || "";
   let project = null,
     projectError = "";
   if (projectAddress)
@@ -277,6 +305,7 @@ async function api(u, req) {
   const route = u.pathname.slice(5),
     q = u.searchParams;
   if (req.method === "GET") {
+    if (route === "collector/status") return collector.info();
     if (route === "xmoney/config")
       return {
         ...flap.payouts.config,
@@ -403,6 +432,12 @@ async function api(u, req) {
     chunks.push(c);
   }
   const b = JSON.parse(Buffer.concat(chunks).toString() || "{}");
+  if (route.startsWith("collector/")) {
+    limitPayoutRequests(req);
+    if (route === "collector/identity") return collector.identify(b.handle);
+    if (route === "collector/binding") return collector.bind(b.hash, b.handle);
+    if (route === "collector/quote") return collector.nextQuote();
+  }
   if (route === "cross-chain/quote") return bridge.quote(b);
   if (route === "flap-upload") return uploadMetadata(b, requireValue);
   if (route === "xmoney/recipient" || (route === "launch-intent" && b.xMoney))

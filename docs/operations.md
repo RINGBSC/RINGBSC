@@ -85,7 +85,9 @@ curl -fsS http://127.0.0.1:4388/api/xmoney/config
 
 先在预览模式核对首页、发币页、跨链页、`/api/market`、`/api/xmoney/config`，以及使用计划支持的报价资产所做的询价。核对部署版本、持久种子备份和待处理队列后，把私有配置中的 `RING_PAYOUT_MODE` 调整为 `live` 并重启服务。在公网域名读取配置，应看到 `enabled: true`、`preview: false` 和 `thresholdUSDC: 10`。
 
-同一份状态目录同时只运行一个结算进程。恢复已有实例时，后台会继续符合条件的旧任务。首次启用 X Money 的已有 Ring 站点，只有包含匹配发行意图的新规则能激活该币的结算。
+同一份状态目录同时只运行一个结算进程。恢复已有实例时，后台会继续符合条件的旧任务。Ring 站内发行按已确认的发行意图激活。Flap 官网发行的项目币由服务核对最终回执、指定发行人、链上收税合约及绑定的 X 账号后激活。
+
+BSC 主网合约参数收录在 `ring.config.json` 的 `taxCollector`。生产服务首次读取时核对链 ID、运行字节码哈希、发行人和固定归集地址。检查 `GET /api/collector/status` 中的 `live` 和 `verified` 均为 `true`。`route` 在发行绑定最终确认后才出现。使用锁定的 Solidity 编译器 0.8.39、Paris EVM 和 200 次优化运行可复核源码。在项目目录安装 QA 依赖后运行 `npm --prefix qa run test:collector`，即可在隔离链检验接税、绑定和公开结算。
 
 ## 备份、升级与故障处理
 

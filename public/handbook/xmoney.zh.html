@@ -11,6 +11,7 @@
 </ol>
 <p>发币人在 BSC 签名的目标是 Flap Portal（<code>0xe2cE6ab80874Fa9Fa2aAE65D277Dd6B8e65C9De0</code>）。Ring 筛选 salt，使预计税币地址以 <code>7777</code> 结尾，普通 V7 地址以 <code>8888</code> 结尾。V6 的 <code>mktBps + deflationBps + dividendBps + lpBps</code> 合计为 10000，税期按秒写入 <code>taxDuration</code>。选择 BNB 首购时，首购金额随交易发送。BEP-20 首购的原生币金额为零，若额度不足，发行人先对 Portal 授权确切的首购数量。</p>
 <h2 id="tax-collection">税款什么时候可以结算</h2>
+<p><strong>在 Flap 官网发行的 $RING 有专用 BSC 收税合约。</strong> Flap 已按发行人签名的分成比例把税款拨给它，Ring 按实际到账金额结算。任何 BSC 钱包都可付 Gas，把 Ring 为这一笔签发的限时报价提交给合约。合约核对授权、金额、有效期和只能使用一次的序号。报价把 Base 收款地址固定为该合约对应的 Ring 归集钱包，把退款地址固定为原 BSC 合约。普通兑换最低输出 10 USDC。若需要补 Base ETH，先达到等值 13 USDC 的试算门槛，再用小额税款补 Gas。Base 挂单继续由 Ring 的 keeper 签名。归集钱包有足够 BNB 时，keeper 也能代为提交 BSC 交易。发行人和 Flap Guardian 的应急转出只能发送到同一 Ring 归集钱包。<a href="/app/collector">核对合约与提交结算</a></p>
 <p>在 Flap 的内盘阶段，交易会以报价资产计收税款。迁移到 DEX 后，税币可能先在合约里累积，到达清算条件后再换成报价资产并分配。Ring 以归集地址在 BSC 已最终确认区块中的余额为准，所以刚发生的交易与详情页的新增归集金额可能有时间差。X Money 的 10 USDC 门槛属于后续结算环节。</p>
 <table>
 <thead>

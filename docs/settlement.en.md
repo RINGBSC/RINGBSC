@@ -18,6 +18,8 @@ The creator signs a transaction to the BSC Flap Portal at `0xe2cE6ab80874Fa9Fa2a
 
 ## Collect the tax and cross to Base
 
+**A dedicated BSC collector receives the tax allocation for $RING launched on Flap.** Flap applies the issuer's percentage before transfer. Any BSC wallet can pay gas to submit a short-lived quote authorized by Ring. The contract checks the signature, amount, expiry and single-use nonce. The quote fixes the recipient to the collector's Ring wallet on Base and refunds to the original BSC contract. A regular conversion requires at least 10 USDC in minimum output. When Base needs ETH, a preliminary quote must cover 13 USDC before a small part is used for gas. Ring's keeper signs the Base sale. A funded collection wallet can also relay the BSC call. Emergency transfers by the issuer or Flap Guardian can only send to the same Ring settlement wallet. [Verify the collector and submit a settlement](https://ringbsc.fun/app/collector)
+
 On the bonding curve, Flap collects tax in the quote asset. After migration to a DEX, taxed tokens can accumulate in the contract until a qualifying liquidation converts them into the quote asset for distribution. Ring reads the collector’s balance at a finalized BSC block. The newest trade and the next increase shown in **Collected on BSC** can therefore occur at different times. Ring applies the 10 USDC threshold later, during settlement. [Flap tax liquidation mechanics](https://docs.flap.sh/en/flap/developers/basic-and-mechanism/flap-tax-token/tax-liquidation-mechanism)
 
 | Check | What the worker does |

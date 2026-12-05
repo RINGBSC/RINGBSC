@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "test:desktop": "node desktop.mjs",
-    "test:evm": "node local-evm.mjs"
+    "test:evm": "node local-evm.mjs",
+    "test:collector": "node collector.mjs"
   },
   "devDependencies": {
     "ganache": "7.9.2",
-    "playwright-core": "1.65.1"
+    "playwright-core": "1.65.1",
+    "solc": "0.8.39"
   }
 }

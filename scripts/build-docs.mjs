@@ -43,7 +43,7 @@ function siteArticle(markdown, topic, language, figures) {
       const linked = Object.entries(topics).find(([, item]) =>
         href === item.file + ".md" || href === item.file + ".en.md");
       const url = linked ? "/app/docs?topic=" + linked[0]
-        : href === "https://ringbsc.fun/app/launch" ? "/app/launch" : null;
+        : ["https://ringbsc.fun/app/launch","https://ringbsc.fun/app/collector"].includes(href) ? new URL(href).pathname : null;
       if (!url) throw Error("Map this documentation link to a site destination: " + href);
       return `<a href="${url}">${this.parser.parseInline(tokens)}</a>`;
     },

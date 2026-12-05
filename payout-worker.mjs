@@ -68,6 +68,7 @@ export function createWorker(db, payouts, network, clock = Date.now) {
         address,
       );
       if (
+        !row.externalVault &&
         b.usdc < MIN_USDC &&
         (row.quote === zeroAddress
           ? b.bnb < 1000000000000000n
@@ -85,6 +86,29 @@ export function createWorker(db, payouts, network, clock = Date.now) {
           amount: String(b.usdc),
         });
       }
+      if (
+        row.externalVault &&
+        network.vaultSettlement &&
+        b.bnb >= (await network.sourceGasFloor())
+      ) {
+        const plan = await network.vaultSettlement(row);
+        if (plan)
+          return write(address, "transactions", {
+            kind: "bridge",
+            route: { ...plan.bridge, deadline: plan.deadline * 1000 },
+            txs: [
+              {
+                chainId: 56,
+                to: row.externalVault,
+                data: plan.data,
+                value: "0",
+              },
+            ],
+            index: 0,
+          });
+      }
+      // Keep the external wallet's BSC balance available for gas; its tax asset lives in the vault.
+      if (row.externalVault) return write(address, "idle", {}, 60000);
       if (row.quote !== zeroAddress && b.bnb < (await network.sourceGasFloor()))
         return write(address, "idle", {}, 60000, "source_gas");
       const route = await network.prepareBridge(address, b, row);

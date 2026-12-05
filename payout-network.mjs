@@ -51,7 +51,14 @@ async function oneClick(endpoint, body) {
   if (!response.ok) throw Error("Bridge HTTP " + response.status);
   return response.json();
 }
-export async function bnbQuote(address, amount, kind, dry, origin = BNB_ASSET) {
+export async function bnbQuote(
+  address,
+  amount,
+  kind,
+  dry,
+  origin = BNB_ASSET,
+  refundTo = address,
+) {
   const input = {
     dry,
     originAsset: origin,
@@ -59,7 +66,7 @@ export async function bnbQuote(address, amount, kind, dry, origin = BNB_ASSET) {
     depositType: "ORIGIN_CHAIN",
     recipientType: "DESTINATION_CHAIN",
     refundType: "ORIGIN_CHAIN",
-    refundTo: address,
+    refundTo,
     recipient: address,
     swapType: "EXACT_INPUT",
     amount: String(amount),
@@ -71,7 +78,7 @@ export async function bnbQuote(address, amount, kind, dry, origin = BNB_ASSET) {
     !q ||
     !request ||
     !same(request.recipient, address) ||
-    !same(request.refundTo, address) ||
+    !same(request.refundTo, refundTo) ||
     request.originAsset !== input.originAsset ||
     request.destinationAsset !== input.destinationAsset ||
     request.amount !== input.amount ||
@@ -242,8 +249,13 @@ export function payoutNetwork(transports = new Map()) {
       );
     },
     async balances(a, row) {
+      const bsc = clients.get(56);
+      const { number: blockNumber } = await bsc.getBlock({
+        blockTag: "finalized",
+      });
+      if (blockNumber == null) throw Error("Finalized BSC block unavailable");
       const [bnb, usdc, gas, source] = await Promise.all([
-        clients.get(56).getBalance({ address: a, blockTag: "finalized" }),
+        bsc.getBalance({ address: a, blockNumber }),
         clients.get(8453).readContract({
           address: USDC,
           abi: erc20Abi,
@@ -252,13 +264,18 @@ export function payoutNetwork(transports = new Map()) {
         }),
         clients.get(8453).getBalance({ address: a }),
         row.quote === zeroAddress
-          ? null
-          : clients.get(56).readContract({
+          ? row.externalVault
+            ? clients.get(56).getBalance({
+                address: row.externalVault,
+                blockNumber,
+              })
+            : null
+          : bsc.readContract({
               address: row.quote,
               abi: erc20Abi,
               functionName: "balanceOf",
-              args: [a],
-              blockTag: "finalized",
+              args: [row.externalVault || a],
+              blockNumber,
             }),
       ]);
       return { bnb, usdc, gas, source: source ?? bnb };

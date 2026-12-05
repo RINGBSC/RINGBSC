@@ -18,6 +18,8 @@
 
 ## 税款什么时候可以结算
 
+**在 Flap 官网发行的 $RING 有专用 BSC 收税合约。** Flap 已按发行人签名的分成比例把税款拨给它，Ring 按实际到账金额结算。任何 BSC 钱包都可付 Gas，把 Ring 为这一笔签发的限时报价提交给合约。合约核对授权、金额、有效期和只能使用一次的序号。报价把 Base 收款地址固定为该合约对应的 Ring 归集钱包，把退款地址固定为原 BSC 合约。普通兑换最低输出 10 USDC。若需要补 Base ETH，先达到等值 13 USDC 的试算门槛，再用小额税款补 Gas。Base 挂单继续由 Ring 的 keeper 签名。归集钱包有足够 BNB 时，keeper 也能代为提交 BSC 交易。发行人和 Flap Guardian 的应急转出只能发送到同一 Ring 归集钱包。[核对合约与提交结算](https://ringbsc.fun/app/collector)
+
 在 Flap 的内盘阶段，交易会以报价资产计收税款。迁移到 DEX 后，税币可能先在合约里累积，到达清算条件后再换成报价资产并分配。Ring 以归集地址在 BSC 已最终确认区块中的余额为准，所以刚发生的交易与详情页的新增归集金额可能有时间差。X Money 的 10 USDC 门槛属于后续结算环节。[Flap 税款清算机制](https://docs.flap.sh/en/flap/developers/basic-and-mechanism/flap-tax-token/tax-liquidation-mechanism)
 
 | 后台检查 | 资金如何处理 |

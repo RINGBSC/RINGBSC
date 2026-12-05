@@ -501,6 +501,9 @@ export function projectToken() {
       : "") +
     '<div class="footlinks">' +
     external("https://flap.sh/", t("Visit Flap", "访问 Flap"), "outline") +
+    '<a class="outline" href="/app/collector">' +
+    t("Flap tax collector", "Flap 收税合约") +
+    "</a>" +
     '<a class="primary" href="/app/explore">' +
     t("Explore markets", "探索市场") +
     "</a></div></div></div>";
@@ -562,15 +565,23 @@ function payoutPanel(p) {
     ) +
     kv(
       t("Collection address", "BSC 归集地址"),
-      external(scans.bsc + "/address/" + p.collector, short(p.collector)),
+      external(
+        scans.bsc + "/address/" + (p.externalVault || p.collector),
+        short(p.externalVault || p.collector),
+      ),
     ) +
+    (p.externalVault
+      ? '<a class="outline" href="/app/collector">' +
+        t("Settle BSC taxes", "签名结算 BSC 税款") +
+        "</a>"
+      : "") +
     kv(
       t("Collected on BSC", "BSC 待结算余额"),
       p.assetBalance == null
         ? "—"
         : n(formatUnits(p.assetBalance, p.decimals), 8) + " " + esc(p.symbol),
     ) +
-    (p.quote !== "0x0000000000000000000000000000000000000000"
+    (p.externalVault || p.quote !== "0x0000000000000000000000000000000000000000"
       ? kv(
           t("BSC gas reserve", "BSC Gas 储备"),
           p.balanceWei == null

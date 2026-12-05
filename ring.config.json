@@ -1,3 +1,33 @@
 {
-  "projectToken": ""
+  "projectToken": "",
+  "taxCollector": {
+    "chainId": 56,
+    "address": "0x2F983e6F0D8122D590A76F9eF97409630B9bF4A1",
+    "issuer": "0x21dD890eD13ADfDF020ba585842BeE3214bcd3E5",
+    "settlementWallet": "0x55B948fc8b303773Cac9d236f7231E59D471d0CB",
+    "codeHash": "0x0bd0355c4d6953be7c8bd2a72f387278f939627d108716140c0c3341293d71bf",
+    "transactionHash": "0x8be03e52dc45897601acddba23fd6f18b05abe8b535cbab2b1256986ac02ac0c",
+    "block": 137546494,
+    "blockHash": "0xbf684092c3ef45468be48c54fa3df2a3a95dbf7cad230647e20598495d549ae2",
+    "gasPaidBNB": "0.00012375105",
+    "quotes": [
+      {
+        "symbol": "BNB",
+        "address": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "symbol": "USDT",
+        "address": "0x55d398326f99059ff775485246999027b3197955"
+      },
+      {
+        "symbol": "USDC",
+        "address": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d"
+      },
+      {
+        "symbol": "NEAR",
+        "address": "0x1fa4a73a3f0133f0025378af00236f3abdee5d63"
+      }
+    ],
+    "compiler": "0.8.39+commit.ce47f2c8.Emscripten.clang"
+  }
 }

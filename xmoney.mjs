@@ -93,6 +93,19 @@ const keyFor = (seed, row) => {
 const bad = (message) => {
   throw Object.assign(new Error(message), { status: 400 });
 };
+export function externalAccount(seed, issuer, vault) {
+  if (!seed || !isAddress(issuer) || !isAddress(vault))
+    throw Error("Invalid external collector identity");
+  const domain = JSON.stringify([
+    "ring-flap-collector-v1",
+    56,
+    issuer.toLowerCase(),
+    vault.toLowerCase(),
+  ]);
+  return privateKeyToAccount(
+    "0x" + createHmac("sha256", seed).update(domain).digest("hex"),
+  );
+}
 export function createPayouts(db, seed, lookup = lookupX) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS xmoney_meta (id INTEGER PRIMARY KEY CHECK (id=1), fingerprint TEXT NOT NULL);
@@ -107,6 +120,10 @@ export function createPayouts(db, seed, lookup = lookupX) {
       id TEXT PRIMARY KEY, collector TEXT NOT NULL, amount TEXT NOT NULL, state TEXT NOT NULL,
       paid_cents INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL, tx TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS xmoney_orders_receiver ON xmoney_orders(collector);
+    CREATE TABLE IF NOT EXISTS xmoney_flap_collector (
+      token TEXT PRIMARY KEY, externalVault TEXT NOT NULL UNIQUE, owner TEXT NOT NULL, collector TEXT NOT NULL UNIQUE,
+      handle TEXT NOT NULL, xid TEXT NOT NULL, bps INTEGER NOT NULL, quote TEXT NOT NULL, asset TEXT NOT NULL,
+      symbol TEXT NOT NULL, decimals INTEGER NOT NULL, launchHash TEXT NOT NULL, blockHash TEXT NOT NULL);
   `);
   for (const [table, cols] of [
     [
@@ -163,6 +180,8 @@ export function createPayouts(db, seed, lookup = lookupX) {
       fmtHandle(row.handle) !== row.handle
     )
       bad("Invalid X Money recipient or share / 收款人或分成无效");
+    if (row.externalVault)
+      return externalAccount(seed, row.owner, row.externalVault);
     return privateKeyToAccount(keyFor(seed, { ...nativeAsset, ...row }));
   }
   async function reserve(input) {
@@ -249,12 +268,19 @@ export function createPayouts(db, seed, lookup = lookupX) {
     JOIN intents i ON i.id=r.intent AND i.sender=r.owner
     WHERE lower(json_extract(l.data,'$.launchIntent'))=r.intent`;
   function active() {
-    return db.prepare("SELECT r.* " + live).all();
+    return [
+      ...db.prepare("SELECT r.* " + live).all(),
+      ...db.prepare("SELECT * FROM xmoney_flap_collector").all(),
+    ];
   }
   function status(token) {
-    const row = db
-      .prepare("SELECT r.* " + live + " AND r.token=?")
-      .get(token.toLowerCase());
+    const row =
+      db
+        .prepare("SELECT r.* " + live + " AND r.token=?")
+        .get(token.toLowerCase()) ||
+      db
+        .prepare("SELECT * FROM xmoney_flap_collector WHERE token=?")
+        .get(token.toLowerCase());
     if (!row) return null;
     const info = db
       .prepare(
@@ -276,6 +302,7 @@ export function createPayouts(db, seed, lookup = lookupX) {
       xid: row.xid,
       bps: row.bps,
       collector: row.collector,
+      ...(row.externalVault ? { externalVault: row.externalVault } : {}),
       thresholdUSDC: config.thresholdUSDC,
       symbol: row.symbol,
       quote: row.quote,
@@ -290,5 +317,16 @@ export function createPayouts(db, seed, lookup = lookupX) {
       orders,
     };
   }
-  return { config, derive, reserve, verify, remember, active, status };
+  const externalAddress = (issuer, vault) =>
+    externalAccount(seed, issuer, vault).address;
+  return {
+    config,
+    derive,
+    externalAddress,
+    reserve,
+    verify,
+    remember,
+    active,
+    status,
+  };
 }

@@ -6,6 +6,8 @@ Use Ring to launch a token through Flap on BNB Smart Chain, trade it, or follow 
 
 ## Create a token
 
+**The project issuer launches $RING on Flap.** Copy the deployed BSC address from Ring's collector page and look up the payee's X username and permanent numeric ID. Choose **Launch on Flap with this collector** to open the form with Ring's factory selected. Enter the username in `handle`, the full numeric ID in `xid`, and the vault's percentage under Tax Allocation. Flap currently labels this custom template unverified. Check the factory address and sign on Flap with the issuer wallet shown on Ring's collector page. Alternatively, enter the same contract in Flap's ordinary recipient wallet field. After the launch is final, use its transaction hash and the X username to sign the binding on Ring. Each collector binds one token and one payee. The collector page lists supported quote assets. [Collector and payee setup](https://ringbsc.fun/app/collector)
+
 1. Open **Create a coin**. Under **Coin & chain**, enter the name and ticker. Choose BNB or a supported BEP-20 quote asset. The quote asset is what traders spend to buy the coin and what the payout collector receives when Flap distributes tax. Check the contract address when selecting a custom asset.
 2. Add the image and project information. You can publish the metadata to Flap from the form or enter an existing Flap-pinned metadata CID. A CID identifies the published metadata. You can keep editing the browser draft before publication.
 3. Under **Fees**, choose **Standard token** for a V7 launch or **Tax token** for a V6 launch. A tax token has separate buy and sell rates, each from 1% to 10%. The beneficiary, holder, burn and liquidity allocations together must equal 100% of distributable tax.

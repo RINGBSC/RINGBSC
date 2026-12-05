@@ -7,6 +7,7 @@
 | GET 路径（相对 `/api/`） | 参数 | 结果 |
 | --- | --- | --- |
 | `market` | 无 | `coins`、`project`、`at`、`snapshot`、来源计数。 |
+| `collector/status` | 无 | BSC 收税合约、部署回执、支持的报价资产和经官方回执确认的站外发行绑定。`verified` 表示服务已在 BSC 核验合约字节码和固定地址。 |
 | `asset` | `token` 为 BSC 合约 | 合约状态、报价资产、市场资料和可选的 `xMoney`。 |
 | `quote-asset` | `address`，默认原生币 | 报价资产地址、代码与精度。 |
 | `stocks` | 无 | Flap BSC 报价资产列表 `tokens`。 |
@@ -39,6 +40,9 @@ curl -fsS http://127.0.0.1:4388/api/market
 | `launch-intent` | `chainId`、`from`、`to`、`data`、十进制字符串 `value`，X Money 发行附上前一接口的 `xMoney` 对象 | 登记意图并返回 `id` 与预计地址 `expected`。X Money 主网意图要求服务处于 `live`。 |
 | `xmoney/broadcast` | `id`、`hash` | 核对已广播发行交易并保存恢复线索。 |
 | `launch-receipt` | `id`、`hash` | 核对交易、回执、事件及确认数，登记成功返回代币资料。 |
+| `collector/identity` | `handle` | 用于 Flap 官网创建表单的规范用户名和固定数字 X ID。 |
+| `collector/binding` | 官网发行交易 `hash`、`handle` | 核验最终回执、实际份额、发行人和收税地址，返回由发行钱包在 BSC 提交的一次性绑定调用。 |
+| `collector/quote` | 空对象 | 返回任何 BSC 钱包均可提交的限时结算调用。固定 Base 归集地址、BSC 退款地址、金额和最低输出，成功执行后同一 nonce 失效。 |
 
 例如 25% 分成使用 `bps: 2500`。前端传入的 `token` 是通过该次 salt 算出的税币预计地址。前端在钱包复核中展示返回的 X ID、分成比例和完整归集地址。[发币调用顺序](../public/js/launch.js)
 
